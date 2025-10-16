@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Generated App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+</head>
+<body style="font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 2rem;">
+  <h1>Generated App</h1>
+  <p id="status">Loading…</p>
+  <div style="margin-top:1rem;">
+    <img id="preview" alt="preview" style="max-width: 480px; display:none; border:1px solid #ddd; padding:8px;"/>
+  </div>
+  <pre id="output" style="margin-top:1rem; white-space: pre-wrap;"></pre>
+
+  <script>
+    // Basic "?url=" handler with attachment fallback (if "sample.png" exists beside index.html)
+    function getParam(name) {
+      const u = new URL(window.location.href);
+      return u.searchParams.get(name);
+    }
+    const url = getParam('url');
+    const status = document.getElementById('status');
+    const out = document.getElementById('output');
+    const img = document.getElementById('preview');
+
+    async function main(){
+      try{
+        let resolved = url || 'sample.png'; // naive fallback
+        status.textContent = 'Using URL: ' + resolved;
+
+        if (resolved.match(/\.(png|jpg|jpeg|gif|svg)(\?.*)?$/i)) {
+          img.src = resolved;
+          img.style.display = 'block';
+          out.textContent = 'Image loaded: ' + resolved + '\n(Place your solver logic here if this were a captcha task.)';
+        } else {
+          const res = await fetch(resolved);
+          const text = await res.text();
+          out.textContent = text.slice(0, 1000);
+        }
+      } catch (e){
+        status.textContent = 'Failed to load resource.';
+        out.textContent = String(e);
+      }
+    }
+    main();
+  </script>
+</body>
+</html>
